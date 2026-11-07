@@ -8,7 +8,7 @@ API_URL = "https://api.revolt.chat"
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 
 async def handle_health_check(request):
-    return web.Response(text="(Ou<) Hell yeah! I'm running")
+    return web.Response(text="(Ou<) Im running.")
 
 async def start_web_server():
     app = web.Application()
@@ -21,7 +21,7 @@ async def start_web_server():
 
 async def main():
     if not BOT_TOKEN:
-        print("Ò_Ó: BOT TOKEN IS NOT SET!")
+        print("Ò_Ó: Bot token is not set.")
         return
 
     await start_web_server()
@@ -31,9 +31,9 @@ async def main():
         async with session.get(f"{API_URL}/users/@me") as resp:
             if resp.status == 200:
                 data = await resp.json()
-                print(f"(OuO) IM LOGGED IN AS: {data.get('username')}")
+                print(f"(OuO) I'm logged in as: {data.get('username')}")
             else:
-                print(f"(💧ónò) mission failed: {resp.status}")
+                print(f"(💧ónò) Mission failed: {resp.status}")
                 return
                 
         async with session.get(f"{API_URL}/") as ws_resp:
@@ -42,40 +42,29 @@ async def main():
 
         async with session.ws_connect(f"{ws_url}?version=1&format=json") as ws:
             await ws.send_json({"type": "Authenticate", "token": BOT_TOKEN})
-            print("(OuO) WEBSOCKET CONNECTED - Authenticating...")
+            print("(📞ÒoÔ) WEBSOCKET CONNECTED - Listening to all raw events...")
 
             async for msg in ws:
                 if msg.type == aiohttp.WSMsgType.TEXT:
+                    # RAW PACKET FROM REVOLT:
+                    print(f"RAW EVENT: {msg.data[:200]}...") 
+                    
                     event = json.loads(msg.data)
                     event_type = event.get("type")
                     
                     if event_type == "Ping":
                         await ws.send_json({"type": "Pong", "data": event.get("data", 0)})
                     
-                    elif event_type == "Authenticated":
-                        print("(OuO) Gateway authenticated. Fetching initial state...")
-                        await ws.send_json({"type": "Fetch", "everything": True})
-                    
                     elif event_type == "MessageCreate":
-                        content = event.get("content", "").strip()
+                        content = event.get("content", "")
                         channel_id = event.get("channel")
+                        print(f"(Ō,Ò) Was that a message? : {content}")
                         
-                        print(f"(Ō,Ò) Heard a message: {content}")
-                        
-                        if content in ("ouo/help", "ouo/cmds"):
-                            help_text = (
-                                "# (ŌuŌ)\n"
-                                "> ## **COMMANDS:**\n"
-                                "─────────────────────────────\n"
-                                "> ### 🛠️- UTILITIES:\n"
-                                "• **'ouo/help' or 'ouo/cmds'** - *Shows the command list.*\n"
-                                "─────────────────────────────\n"
-                            )
-                            
+                        if content.strip() in ("ouo/help", "ouo/cmds"):
                             url = f"{API_URL}/channels/{channel_id}/messages"
-                            payload = {"content": help_text}
+                            payload = {"content": "(ŌuŌ) I'm working."}
                             async with session.post(url, json=payload) as post_resp:
-                                print(f"(ÒuÓ) Help command response status: {post_resp.status}")
+                                print(f"Reply status: {post_resp.status}")
 
 if __name__ == "__main__":
     asyncio.run(main())
