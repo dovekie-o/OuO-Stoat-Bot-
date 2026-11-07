@@ -50,6 +50,24 @@ async def main():
                     if event.get("type") == "Ping":
                         await ws.send_json({"type": "Pong", "data": event.get("data", 0)})
         
+                    elif event.get("type") == "MessageCreate":
+                        content = event.get("content", "").strip()
+                        channel_id = event.get("channel")
+                        
+                        if content == "ouo/help" or "ouo/cmds":
+                            help_text = (
+                                "# (OuO)👍\n"
+                                "> ## **COMMANDS:**\n"
+                                "─────────────────────────────\n"
+                                "> ### 🛠️- UTILITIES:\n"
+                                "• **'ouo/help' or 'ouo/cmds'** - *Shows the commands, like how you already did.*\n"
+                                "─────────────────────────────\n"
+                            )
+                            
+                            url = f"{API_URL}/channels/{channel_id}/messages"
+                            payload = {"content": help_text}
+                            async with session.post(url, json=payload):
+                                pass
 
 if __name__ == "__main__":
     asyncio.run(main())
