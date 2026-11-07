@@ -23,7 +23,7 @@ async def start_web_server():
 
 async def main():
     if not BOT_TOKEN:
-        print("(Ò_Ó) Did you even set up the bot token?")
+        print("Ò_Ó: Did you even set up the bot token?")
         return
 
     await start_web_server()
@@ -43,19 +43,22 @@ async def main():
             ws_url = ws_data.get("ws", "wss://ws.revolt.chat")
 
         async with session.ws_connect(f"{ws_url}?version=1&format=json") as ws:
+            # 1. Authenticate the bot token
             await ws.send_json({"type": "Authenticate", "token": BOT_TOKEN})
-            print("(📞ÒuÔ) WEBSOCKET CONNECTED - Listening to the raw events.")
-            await ws.send_json({"type": "Fetch", "everything": True})
+            print("(📞ÒuÔ) WEBSOCKET CONNECTED - Authenticating...")
 
             async for msg in ws:
                 if msg.type == aiohttp.WSMsgType.TEXT:
-                    print(f"RAW EVENT: {msg.data[:200]}...") 
-                    
                     event = json.loads(msg.data)
                     event_type = event.get("type")
                     
                     if event_type == "Ping":
                         await ws.send_json({"type": "Pong", "data": event.get("data", 0)})
+                    
+                    elif event_type == "Authenticated":
+                        print("(📞ÒuÔ) Authenticated successfully! Starting session sync...")
+                        # 2. Required gateway signal to tell Revolt to start pushing events
+                        await ws.send_json({"type": "BeginSession"})
                     
                     elif event_type == "MessageCreate":
                         content = event.get("content", "").strip()
