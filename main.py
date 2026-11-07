@@ -1,4 +1,5 @@
 import asyncio
+import json
 import aiohttp
 from aiohttp import web
 import os
@@ -33,8 +34,22 @@ async def main():
                 print(f"(OuO) IM LOGGED IN AS: {data.get('username')}")
             else:
                 print(f"(💧ónò) god dammit, mission failed: {resp.status}")
+                return
+                
+        async with session.get(f"{API_URL}/") as ws_resp:
+            ws_data = await ws_resp.json()
+            ws_url = ws_data.get("ws", "wss://ws.revolt.chat")
+
+        async with session.ws_connect(f"{ws_url}?version=1&format=json") as ws:
+            await ws.send_json({"type": "Authenticate", "token": BOT_TOKEN})
+            print("(OuO) WEBSOCKET CONNECTED")
+
+            async for msg in ws:
+                if msg.type == aiohttp.WSMsgType.TEXT:
+                    event = json.loads(msg.data)
+                    if event.get("type") == "Ping":
+                        await ws.send_json({"type": "Pong", "data": event.get("data", 0)})
         
-        await asyncio.Event().wait()
 
 if __name__ == "__main__":
     asyncio.run(main())
