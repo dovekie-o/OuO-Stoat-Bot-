@@ -33,7 +33,7 @@ async def main():
                 data = await resp.json()
                 print(f"(OuO) IM LOGGED IN AS: {data.get('username')}")
             else:
-                print(f"(💧ónò) god dammit, mission failed: {resp.status}")
+                print(f"(💧ónò) mission failed: {resp.status}")
                 return
                 
         async with session.get(f"{API_URL}/") as ws_resp:
@@ -42,8 +42,7 @@ async def main():
 
         async with session.ws_connect(f"{ws_url}?version=1&format=json") as ws:
             await ws.send_json({"type": "Authenticate", "token": BOT_TOKEN})
-            print("(OuO) WEBSOCKET CONNECTED - Waiting for gateway...")
-            await asyncio.sleep(1)
+            print("(OuO) WEBSOCKET CONNECTED - Authenticating...")
 
             async for msg in ws:
                 if msg.type == aiohttp.WSMsgType.TEXT:
@@ -54,7 +53,8 @@ async def main():
                         await ws.send_json({"type": "Pong", "data": event.get("data", 0)})
                     
                     elif event_type == "Authenticated":
-                        print("(OuO) READY FOR MESSAGES")
+                        print("(OuO) Gateway authenticated. Fetching initial state...")
+                        await ws.send_json({"type": "Fetch", "everything": True})
                     
                     elif event_type == "MessageCreate":
                         content = event.get("content", "").strip()
