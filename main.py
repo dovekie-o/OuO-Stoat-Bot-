@@ -22,11 +22,14 @@ class OuOBot(revolt.Client):
                 "─────────────────────────────\n"
             )
             await message.channel.send(help_text)
-            print("(OuO) Sent help response successfully.")
+            print("(OuO) Help command response status: 200")
+
+async def handle_health_check(request):
+    return web.Response(text="(Ou<) I'm running.")
 
 async def start_web_server():
     app = web.Application()
-    app.router.add_get("/", lambda req: web.Response(text="(Ou<) I'm running."))
+    app.router.add_get("/", handle_health_check)
     runner = web.AppRunner(app)
     await runner.setup()
     port = int(os.environ.get("PORT", 8080))
@@ -35,7 +38,7 @@ async def start_web_server():
 
 async def main():
     if not BOT_TOKEN:
-        print("Ò_Ó: BOT TOKEN IS NOT SET IN RENDER ENVIRONMENT VARIABLES.")
+        print("Ò_Ó: Did you even set up the bot token?")
         return
 
     await start_web_server()
