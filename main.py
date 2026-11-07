@@ -1,5 +1,6 @@
 import os
 import asyncio
+import aiohttp
 import revolt
 from aiohttp import web
 
