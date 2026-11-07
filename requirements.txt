@@ -2,4 +2,5 @@ aiohttp==3.9.5
 aenum
 ulid-py
 msgpack
+typing_extensions
 revolt.py
