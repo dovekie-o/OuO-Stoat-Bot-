@@ -4,6 +4,8 @@ import aiohttp
 from aiohttp import web
 import os
 
+from commands import handle_command
+
 API_URL = "https://api.revolt.chat"
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 
@@ -21,7 +23,7 @@ async def start_web_server():
 
 async def main():
     if not BOT_TOKEN:
-        print("Ò_Ó: Did you even set up the bot token?")
+        print("(Ò_Ó) Did you even set up the bot token?")
         return
 
     await start_web_server()
@@ -59,20 +61,7 @@ async def main():
                         channel_id = event.get("channel")
                         print(f"(Ō,Ò) I got a message: {content}")
                         
-                        if content in ("ouo/help", "ouo/cmds"):
-                            help_text = (
-                                "# (ŌuŌ)\n"
-                                "> ## **Alright, heres my commands:**\n"
-                                "─────────────────────────────\n"
-                                "> ### 🛠️- UTILITIES:\n"
-                                "• **'ouo/help' or 'ouo/cmds'** - *Shows the command list. You just typed it in right now.*\n"
-                                "─────────────────────────────\n"
-                            )
-                            
-                            url = f"{API_URL}/channels/{channel_id}/messages"
-                            payload = {"content": help_text}
-                            async with session.post(url, json=payload) as post_resp:
-                                print(f"(OuO) Help command response status: {post_resp.status}")
+                        await handle_command(content, channel_id, session, API_URL)
 
 if __name__ == "__main__":
     asyncio.run(main())
