@@ -40,9 +40,9 @@ async def main():
             ws_data = await ws_resp.json()
             ws_url = ws_data.get("ws", "wss://ws.revolt.chat")
 
-async with session.ws_connect(f"{ws_url}?version=1&format=json") as ws:
+        async with session.ws_connect(f"{ws_url}?version=1&format=json") as ws:
             await ws.send_json({"type": "Authenticate", "token": BOT_TOKEN})
-            print("(OuO) WEBSOCKET CONNECTED - Waiting for gateway.")
+            print("(OuO) WEBSOCKET CONNECTED - Waiting for gateway...")
 
             async for msg in ws:
                 if msg.type == aiohttp.WSMsgType.TEXT:
@@ -53,25 +53,28 @@ async with session.ws_connect(f"{ws_url}?version=1&format=json") as ws:
                         await ws.send_json({"type": "Pong", "data": event.get("data", 0)})
                     
                     elif event_type == "Authenticated":
-                        print("(OuO) Ready for messages.")
+                        print("(OuO) READY FOR MESSAGES")
                     
                     elif event_type == "MessageCreate":
                         content = event.get("content", "").strip()
                         channel_id = event.get("channel")
                         
-                        print(f"(OuO) I heard something. : {content}")
+                        print(f"(Ō,Ò) Heard a message: {content}")
                         
                         if content in ("ouo/help", "ouo/cmds"):
                             help_text = (
-                                "# (OuO)👍\n"
+                                "# (ŌuŌ)\n"
                                 "> ## **COMMANDS:**\n"
                                 "─────────────────────────────\n"
                                 "> ### 🛠️- UTILITIES:\n"
-                                "• **'ouo/help' or 'ouo/cmds'** - *Shows the commands, like how you already did.*\n"
+                                "• **'ouo/help' or 'ouo/cmds'** - *Shows the command list.*\n"
                                 "─────────────────────────────\n"
                             )
                             
                             url = f"{API_URL}/channels/{channel_id}/messages"
                             payload = {"content": help_text}
                             async with session.post(url, json=payload) as post_resp:
-                                print(f"ÒwÓ Help command response status: {post_resp.status}")
+                                print(f"(ÒuÓ) Help command response status: {post_resp.status}")
+
+if __name__ == "__main__":
+    asyncio.run(main())
