@@ -54,7 +54,7 @@ async def main():
                         content = event.get("content", "").strip()
                         channel_id = event.get("channel")
                         
-                        if content == "ouo/help" or "ouo/cmds":
+                        if content in ("ouo/help", "ouo/cmds"):
                             help_text = (
                                 "# (OuO)👍\n"
                                 "> ## **COMMANDS:**\n"
