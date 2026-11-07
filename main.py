@@ -45,6 +45,7 @@ async def main():
         async with session.ws_connect(f"{ws_url}?version=1&format=json") as ws:
             await ws.send_json({"type": "Authenticate", "token": BOT_TOKEN})
             print("(📞ÒuÔ) WEBSOCKET CONNECTED - Listening to the raw events.")
+            await ws.send_json({"type": "Fetch", "everything": True})
 
             async for msg in ws:
                 if msg.type == aiohttp.WSMsgType.TEXT:
