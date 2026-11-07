@@ -1,4 +1,5 @@
 import os
+import asyncio
 import revolt
 from aiohttp import web
 
@@ -48,4 +49,4 @@ async def main():
         await client.start()
 
 if __name__ == "__main__":
-    revolt.utils.run_async(main())
+    asyncio.run(main())
